@@ -1,0 +1,5 @@
+venv/
+.env
+fastapi.db
+.vscode/
+__pycache__/
