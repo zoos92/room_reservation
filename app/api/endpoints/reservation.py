@@ -9,7 +9,7 @@ from app.crud.reservation import reservation_crud
 from app.models.reservation import Reservation
 from app.schemas.reservation import ReservationCreate, ReservationDB, ReservationUpdate
 from app.models import User
-from app.core.user import current_user, current_superuser
+from app.core.user import current_user
 
 router = APIRouter()
 
@@ -57,40 +57,17 @@ async def update_reservation(
         user: User = Depends(current_user),
 ):
     """Для суперюзеров или создателей объекта бронирования."""
-    # Проверяем, что такой объект бронирования вообще существует.
     reservation = await check_reservation_before_edit(
         reservation_id, session, user
     )
-    # Проверяем, что нет пересечений с другими бронированиями.
     await check_reservation_intersections(
-        # Новое время бронирования, распакованное на ключевые аргументы.
         **obj_in.dict(),
-        # id обновляемого объекта бронирования,
         reservation_id=reservation_id,
-        # id переговорки.
-        # meetingroom_id=reservation.meetingroom_id,
         session=session
     )
     reservation = await reservation_crud.update(
         db_obj=reservation,
-        # На обновление передаем объект класса ReservationUpdate, как и требуется.
         obj_in=obj_in,
         session=session,
     )
     return reservation 
-
-
-
-# @router.patch('/{reservation_id}', response_model=ReservationDB)
-# async def update_reservation(
-#     reservation_id: int,
-#     obj_in: ReservationUpdate,
-#     session: AsyncSession = Depends(get_async_session)
-# ):
-#     reservation = await check_reservation_before_edit(reservation_id, session)
-#     await check_reservation_intersections(**obj_in.dict(), 
-# reservation_id=reservation_id, 
-# meetingroom_id = reservation.meetingroom_id,
-# session=session)
-#     reservation = reservation_crud.update(db_obj=reservation, obj_in=obj_in, session=session)
-#     return reservation
